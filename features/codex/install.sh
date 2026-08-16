@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ ! -f /etc/debian_version ]; then
+  echo "Codex installation is only supported on Debian-based distributions; skipping."
+  exit 0
+fi
+
 VERSION="${VERSION:-latest}"
 BIN_DIR="/usr/local/bin"
 
