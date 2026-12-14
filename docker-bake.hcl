@@ -8,7 +8,7 @@ target "patroni" {
   name = "patroni-${replace(version, ".", "-")}"
   dockerfile = "images/patroni.Dockerfile"
   matrix = {
-    version = [ "18" ]
+    version = [ "18", "19" ]
   }
   tags = [ "ghcr.io/clementd64/pkg/patroni:${version}" ]
   contexts = {
