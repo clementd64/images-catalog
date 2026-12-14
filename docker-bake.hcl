@@ -28,19 +28,6 @@ target "bird" {
   }
 }
 
-target "fex" {
-  name = "fex"
-  dockerfile = "./images/fex.Dockerfile"
-  matrix = {
-    version = ["2511"]
-  }
-  tags = [ "ghcr.io/clementd64/pkg/fex:${version}" ]
-  contexts = {
-    fetch = "https://github.com/FEX-Emu/FEX.git#FEX-${version}"
-  }
-  platforms = [ "linux/arm64" ]
-}
-
 target "krakend" {
   name = "krakend"
   dockerfile = "./images/krakend.Dockerfile"
