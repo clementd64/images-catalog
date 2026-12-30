@@ -8,6 +8,7 @@ fi
 
 VERSION="${VERSION:-latest}"
 BIN_DIR="/usr/local/bin"
+INSTALL_DIR="/opt/codex"
 
 run_as_root() {
   if [ "$(id -u)" -eq 0 ]; then
@@ -39,7 +40,7 @@ install_codex() {
   local target archive_name download_url tmp_dir extract_dir
 
   target="$(resolve_target)"
-  archive_name="codex-${target}.tar.gz"
+  archive_name="codex-package-${target}.tar.gz"
   if [ "${VERSION}" = "latest" ]; then
     download_url="https://github.com/openai/codex/releases/latest/download/${archive_name}"
   else
@@ -54,12 +55,15 @@ install_codex() {
   curl -fsSL "${download_url}" -o "${tmp_dir}/${archive_name}"
   tar -xzf "${tmp_dir}/${archive_name}" -C "${extract_dir}"
 
-  run_as_root install -m 0755 "${extract_dir}/codex-${target}" "${BIN_DIR}/codex"
+  # Preserve the layout so Codex can find its helpers and bundled resources.
+  run_as_root mkdir -p "${INSTALL_DIR}" "${BIN_DIR}"
+  run_as_root cp -a "${extract_dir}/." "${INSTALL_DIR}/"
+  run_as_root ln -sf "${INSTALL_DIR}/bin/codex" "${BIN_DIR}/codex"
 }
 
 export DEBIAN_FRONTEND=noninteractive
 run_as_root apt-get update
-run_as_root apt-get install -y --no-install-recommends ca-certificates curl tar bubblewrap
+run_as_root apt-get install -y --no-install-recommends ca-certificates curl tar bubblewrap git ripgrep
 run_as_root rm -rf /var/lib/apt/lists/*
 
 install_codex
@@ -68,3 +72,5 @@ if ! command -v codex >/dev/null 2>&1; then
   echo "Codex installation failed: codex was not found on PATH." >&2
   exit 1
 fi
+
+codex --version
